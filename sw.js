@@ -1,6 +1,6 @@
 /* Service worker cho Family Dashboard (chạy được trên Safari iOS 12)
    Luôn lấy bản mới từ mạng trước, chỉ dùng bản lưu khi mất mạng. */
-var CACHE_NAME = "family-dashboard-v2"; /* đổi số này khi muốn xóa cache cũ */
+var CACHE_NAME = "family-dashboard-v3"; /* đổi số này khi muốn xóa cache cũ */
 var FILES = ["/", "/index.html", "/manifest.json"];
 
 self.addEventListener("install", function (event) {
@@ -40,8 +40,8 @@ self.addEventListener("fetch", function (event) {
     }
 
     event.respondWith(
-        fetch(request).then(function (response) {
-            if (response.ok) {
+        fetch(request.url, { cache: "no-store", credentials: "same-origin" }).then(function (response) {
+            if (response.ok && !response.redirected) {
                 var copy = response.clone();
                 event.waitUntil(
                     caches.open(CACHE_NAME).then(function (cache) {
