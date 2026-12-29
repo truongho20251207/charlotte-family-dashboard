@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>Charlotte Family Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080d19;
+  color: #f4f7ff;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 18px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.brand {
+  font-size: 15px;
+  color: #8ea4c9;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.location {
+  color: #91a7c9;
+  font-size: 13px;
+}
+
+.clock-panel {
+  background: linear-gradient(145deg,#111d33,#0d1424);
+  border: 1px solid #223452;
+  border-radius: 20px;
+  padding: 24px 12px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.clock-label {
+  color: #8299bc;
+  font-size: 12px;
+  letter-spacing: 5px;
+  margin-bottom: 14px;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.digit {
+  position: relative;
+  width: clamp(49px, 11vw, 105px);
+  height: clamp(70px, 15vw, 140px);
+  background: #080b13;
+  border: 1px solid #273650;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 7px 18px #0008;
+}
+
+.digit span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #4ab8ff;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: clamp(43px, 10vw, 94px);
+  text-shadow: 0 0 16px #168bff99;
+}
+
+.digit:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #27354b;
+}
+
+.digit.flip span {
+  animation: flip .35s ease-in-out;
+}
+
+@keyframes flip {
+  0% { transform: rotateX(0); }
+  50% { transform: rotateX(-90deg); opacity: .2; }
+  100% { transform: rotateX(0); opacity: 1; }
+}
+
+.colon {
+  font-size: clamp(28px, 6vw, 60px);
+  color: #4ab8ff;
+  font-weight: bold;
+}
+
+.ampm {
+  font-size: 14px;
+  color: #8ea8ca;
+  margin-left: 8px;
+}
+
+.date-line {
+  margin-top: 20px;
+  font-size: clamp(14px, 2.5vw, 21px);
+  color: #d1dcef;
+  letter-spacing: 1px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 18px;
+}
+
+.panel {
+  background: #111a2b;
+  border: 1px solid #22334e;
+  border-radius: 17px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.panel-title {
+  color: #a9c2e9;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.month-name {
+  font-size: 21px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.nav {
+  border: 1px solid #304667;
+  background: #1b2a43;
+  color: #b8d5ff;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.weekday, .day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.weekday {
+  color: #7f9abd;
+  font-size: 12px;
+  padding: 9px 0;
+}
+
+.day {
+  aspect-ratio: 1;
+  background: #19263a;
+  border-radius: 8px;
+  color: #d8e5f9;
+  font-size: clamp(12px, 2vw, 17px);
+}
+
+.day.today {
+  background: #168ce5;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 0 14px #168ce577;
+}
+
+.day.other {
+  color: #51647f;
+  background: #111a29;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.weather-icon {
+  font-size: 54px;
+}
+
+.temperature {
+  font-size: 48px;
+  font-weight: bold;
+  color: #55bdff;
+}
+
+.condition {
+  color: #a7b8d3;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.detail {
+  background: #19263a;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.detail small {
+  color: #8299b8;
+  display: block;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.detail strong {
+  font-size: 17px;
+}
+
+.sub-title {
+  color: #91a9ca;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 18px 0 12px;
+}
+
+.hourly {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 4px;
+}
+
+.hour {
+  background: #19263a;
+  padding: 9px 2px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+.hour small {
+  display: block;
+  color: #849abb;
+  font-size: 10px;
+}
+
+.hour b {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.forecast-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #263750;
+  padding: 10px 2px;
+  font-size: 13px;
+}
+
+.forecast-day { color: #dce8fa; }
+.forecast-icon { font-size: 19px; }
+.forecast-temp { color: #9ecbff; white-space: nowrap; }
+
+.updated {
+  margin-top: 15px;
+  color: #647d9f;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media(max-width:700px) {
+  body { padding: 10px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .clock-panel { padding: 20px 5px; }
+  .brand { font-size: 12px; }
+  .location { font-size: 11px; }
+}
+
+@media(min-width:701px) and (max-width:1100px) {
+  .dashboard { grid-template-columns: 1fr 1fr; }
+  .panel { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="brand">FAMILY DASHBOARD</div>
+  <div class="location">CHARLOTTE, NC</div>
+</div>
+
+<section class="clock-panel">
+  <div class="clock-label">CHARLOTTE LOCAL TIME</div>
+
+  <div class="clock" id="clock">
+    <div class="digit"><span>00</span></div>
+    <div class="digit"><span>00</span></div>
+    <div class="colon">:</div>
+    <div class="digit"><span>00</span></div>
+    <div class="digit"><span>00</span></div>
+    <div class="colon">:</div>
+    <div class="digit"><span>00</span></div>
+    <div class="digit"><span>00</span></div>
+    <div class="ampm" id="ampm">PM</div>
+  </div>
+
+  <div class="date-line" id="dateLine">Loading...</div>
+</section>
+
+<div class="dashboard">
+
+  <section class="panel">
+    <div class="panel-title">MONTHLY CALENDAR</div>
+
+    <div class="month-head">
+      <button class="nav" id="prevMonth">&#8249;</button>
+      <div class="month-name" id="monthName"></div>
+      <button class="nav" id="nextMonth">&#8250;</button>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">CHARLOTTE WEATHER</div>
+
+    <div class="weather-now">
+      <div class="weather-icon" id="weatherIcon">🌤️</div>
+      <div>
+        <div class="temperature" id="temperature">--°</div>
+        <div class="condition" id="condition">Loading weather...</div>
+      </div>
+    </div>
+
+    <div class="weather-details">
+      <div class="detail">
+        <small>FEELS LIKE</small>
+        <strong id="feels">--°</strong>
+      </div>
+      <div class="detail">
+        <small>HUMIDITY</small>
+        <strong id="humidity">--%</strong>
+      </div>
+      <div class="detail">
+        <small>WIND</small>
+        <strong id="wind">-- mph</strong>
+      </div>
+      <div class="detail">
+        <small>PRECIPITATION</small>
+        <strong id="rain">-- mm</strong>
+      </div>
+    </div>
+
+    <div class="sub-title">TODAY · HOURLY FORECAST</div>
+    <div class="hourly" id="hourly"></div>
+
+    <div class="sub-title">7 DAY FORECAST</div>
+    <div id="forecast"></div>
+
+    <div class="updated" id="updated">Weather data loading...</div>
+  </section>
+
+</div>
+
+<script>
+var TZ = "America/New_York";
+var lat = 35.2271;
+var lon = -80.8431;
+
+var lastDigits = [];
+var viewMonth = null;
+var viewYear = null;
+
+function getParts() {
+  var parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  var result = {};
+  parts.forEach(function(p) {
+    result[p.type] = p.value;
+  });
+  return result;
+}
+
+function updateClock() {
+  var p = getParts();
+  var h = Number(p.hour);
+  var hour12 = h % 12 || 12;
+  var values = [
+    String(hour12).padStart(2,"0").charAt(0),
+    String(hour12).padStart(2,"0").charAt(1),
+    p.minute.charAt(0),
+    p.minute.charAt(1),
+    p.second.charAt(0),
+    p.second.charAt(1)
+  ];
+
+  var digits = document.querySelectorAll(".digit");
+
+  values.forEach(function(v,i) {
+    var span = digits[i].querySelector("span");
+    if (lastDigits[i] !== v) {
+      span.textContent = v;
+      digits[i].classList.remove("flip");
+      void digits[i].offsetWidth;
+      digits[i].classList.add("flip");
+      lastDigits[i] = v;
+    }
+  });
+
+  document.getElementById("ampm").textContent =
+    h >= 12 ? "PM" : "AM";
+
+  document.getElementById("dateLine").textContent =
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    }).format(new Date());
+
+  var y = Number(p.year);
+  var m = Number(p.month)-1;
+
+  if (viewMonth === null) {
+    viewMonth = m;
+    viewYear = y;
+    renderCalendar();
+  }
+}
+
+function renderCalendar() {
+  var name = new Date(Date.UTC(viewYear,viewMonth,1,12));
+  document.getElementById("monthName").textContent =
+    new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    }).format(name);
+
+  var root = document.getElementById("calendar");
+  root.innerHTML = "";
+
+  ["SUN","MON","TUE","WED","THU","FRI","SAT"].forEach(function(d) {
+    var el = document.createElement("div");
+    el.className = "weekday";
+    el.textContent = d;
+    root.appendChild(el);
+  });
+
+  var first = new Date(Date.UTC(viewYear,viewMonth,1)).getUTCDay();
+  var count = new Date(Date.UTC(viewYear,viewMonth+1,0)).getUTCDate();
+  var previousCount = new Date(Date.UTC(viewYear,viewMonth,0)).getUTCDate();
+
+  var now = getParts();
+  var today = Number(now.day);
+  var currentMonth = Number(now.month)-1;
+  var currentYear = Number(now.year);
+
+  var total = Math.ceil((first+count)/7)*7;
+
+  for (var i=0;i<total;i++) {
+    var el = document.createElement("div");
+    el.className = "day";
+
+    var number;
+    if (i < first) {
+      number = previousCount-first+i+1;
+      el.classList.add("other");
+    } else if (i >= first+count) {
+      number = i-first-count+1;
+      el.classList.add("other");
+    } else {
+      number = i-first+1;
+      if (number === today &&
+          viewMonth === currentMonth &&
+          viewYear === currentYear) {
+        el.classList.add("today");
+      }
+    }
+
+    el.textContent = number;
+    root.appendChild(el);
+  }
+}
+
+document.getElementById("prevMonth").onclick = function() {
+  viewMonth--;
+  if (viewMonth < 0) {
+    viewMonth = 11;
+    viewYear--;
+  }
+  renderCalendar();
+};
+
+document.getElementById("nextMonth").onclick = function() {
+  viewMonth++;
+  if (viewMonth > 11) {
+    viewMonth = 0;
+    viewYear++;
+  }
+  renderCalendar();
+};
+
+function weatherInfo(code) {
+  if (code === 0) return ["☀️","Clear sky"];
+  if (code <= 2) return ["🌤️","Partly cloudy"];
+  if (code === 3) return ["☁️","Cloudy"];
+  if (code <= 48) return ["🌫️","Fog"];
+  if (code <= 57) return ["🌦️","Drizzle"];
+  if (code <= 67) return ["🌧️","Rain"];
+  if (code <= 77) return ["❄️","Snow"];
+  if (code <= 82) return ["🌧️","Rain showers"];
+  if (code <= 86) return ["🌨️","Snow showers"];
+  if (code >= 95) return ["⛈️","Thunderstorm"];
+  return ["🌤️","Variable weather"];
+}
+
+function loadWeather() {
+  var url = "https://api.open-meteo.com/v1/forecast" +
+    "?latitude="+lat+
+    "&longitude="+lon+
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
+    "&hourly=temperature_2m,precipitation_probability,weather_code" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max" +
+    "&temperature_unit=fahrenheit" +
+    "&wind_speed_unit=mph" +
+    "&timezone=America%2FNew_York" +
+    "&forecast_days=7";
+
+  fetch(url)
+  .then(function(response) {
+    if (!response.ok) throw new Error("Weather request failed");
+    return response.json();
+  })
+  .then(function(data) {
+    var c = data.current;
+    var info = weatherInfo(c.weather_code);
+
+    document.getElementById("weatherIcon").textContent = info[0];
+    document.getElementById("temperature").textContent =
+      Math.round(c.temperature_2m)+"°F";
+    document.getElementById("condition").textContent = info[1];
+
+    document.getElementById("feels").textContent =
+      Math.round(c.apparent_temperature)+"°F";
+    document.getElementById("humidity").textContent =
+      c.relative_humidity_2m+"%";
+    document.getElementById("wind").textContent =
+      Math.round(c.wind_speed_10m)+" mph";
+    document.getElementById("rain").textContent =
+      c.precipitation+" mm";
+
+    var hourly = document.getElementById("hourly");
+    hourly.innerHTML = "";
+
+    var now = new Date();
+    var hourNow = Number(new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      hour: "2-digit",
+      hourCycle: "h23"
+    }).format(now));
+
+    var start = data.hourly.time.findIndex(function(t) {
+      return Number(t.slice(11,13)) >= hourNow;
+    });
+
+    if (start < 0) start = 0;
+
+    for (var i=0;i<6;i++) {
+      var index = start+i;
+      if (index >= data.hourly.time.length) break;
+
+      var time = data.hourly.time[index].slice(11,16);
+      var hour = Number(time.slice(0,2));
+      var label = hour === 0 ? "12 AM" :
+        hour < 12 ? hour+" AM" :
+        hour === 12 ? "12 PM" : (hour-12)+" PM";
+
+      var weather = weatherInfo(data.hourly.weather_code[index]);
+
+      var el = document.createElement("div");
+      el.className = "hour";
+      el.innerHTML =
+        "<small>"+label+"</small>"+
+        "<div>"+weather[0]+"</div>"+
+        "<b>"+Math.round(data.hourly.temperature_2m[index])+"°</b>";
+
+      hourly.appendChild(el);
+    }
+
+    var forecast = document.getElementById("forecast");
+    forecast.innerHTML = "";
+
+    for (var j=0;j<data.daily.time.length;j++) {
+      var d = new Date(data.daily.time[j]+"T12:00:00");
+      var day = j === 0 ? "Today" :
+        new Intl.DateTimeFormat("en-US",{
+          weekday:"short"
+        }).format(d);
+
+      var wi = weatherInfo(data.daily.weather_code[j]);
+
+      var row = document.createElement("div");
+      row.className = "forecast-row";
+
+      var left = document.createElement("span");
+      left.className = "forecast-day";
+      left.textContent = day;
+
+      var middle = document.createElement("span");
+      middle.className = "forecast-icon";
+      middle.textContent = wi[0];
+
+      var right = document.createElement("span");
+      right.className = "forecast-temp";
+      right.textContent =
+        Math.round(data.daily.temperature_2m_min[j])+"° / "+
+        Math.round(data.daily.temperature_2m_max[j])+"°";
+
+      row.appendChild(left);
+      row.appendChild(middle);
+      row.appendChild(right);
+      forecast.appendChild(row);
+    }
+
+    document.getElementById("updated").textContent =
+      "Last updated: "+new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ,
+        hour:"numeric",
+        minute:"2-digit"
+      }).format(new Date())+" · Open-Meteo";
+
+  })
+  .catch(function(error) {
+    document.getElementById("condition").textContent =
+      "Weather unavailable. Please check internet.";
+    document.getElementById("updated").textContent =
+      "Weather data could not be loaded.";
+  });
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+loadWeather();
+setInterval(loadWeather,15*60*1000);
+</script>
+
+</body>
+</html>
