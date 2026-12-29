@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,618 +8,238 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Family Clock">
 <meta name="mobile-web-app-capable" content="yes">
-
 <link rel="manifest" href="/manifest.json">
-
 <title>Charlotte Family Dashboard</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 100%;
-    background: #080d19;
-    color: #f4f7ff;
+    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    background: #080d19; color: #f4f7ff;
     font-family: Arial, Helvetica, sans-serif;
     -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
 }
-
-body {
-    padding: 24px;
-}
-
-.dashboard {
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
+body { padding: 26px 14px 10px; } /* 26px chừa chỗ cho thanh trạng thái */
+.dashboard { max-width: 1000px; margin: 0 auto; }
 .top-label {
-    text-align: center;
-    color: #8c9bb8;
-    font-size: 15px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
+    text-align: center; color: #8c9bb8; font-size: 13px;
+    letter-spacing: 4px; text-transform: uppercase;
 }
-
 .clock {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    white-space: nowrap;
-    margin: 12px auto 18px;
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: center; justify-content: center;
+    -webkit-align-items: center; align-items: center;
+    white-space: nowrap; margin: 10px 0 8px;
 }
-
 .digit {
-    width: 112px;
-    height: 145px;
-    background: #111b2d;
-    border: 1px solid #263650;
-    border-radius: 15px;
-    margin: 0 5px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    width: 92px; height: 132px; margin: 0 3px; line-height: 130px;
+    text-align: center; font-size: 100px; font-weight: bold; color: #fff;
+    background: #111b2d; border: 1px solid #263650; border-radius: 14px;
 }
-
-.digit span {
-    display: block;
-    width: 100%;
-    text-align: center;
-    color: #ffffff;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 112px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -5px;
-    -webkit-text-size-adjust: none;
-    text-size-adjust: none;
-}
-
-.colon {
-    color: #6e86ad;
-    font-size: 85px;
-    font-weight: 300;
-    margin: 0 2px;
-    line-height: 1;
-}
-
-.ampm {
-    color: #9fb5d9;
-    font-size: 22px;
-    font-weight: bold;
-    margin-left: 12px;
-    align-self: center;
-}
-
-.date-display {
-    text-align: center;
-    font-size: 30px;
-    color: #d8e3f7;
-    font-weight: 600;
-    margin: 12px 0 30px;
-}
-
+.colon { color: #6e86ad; font-size: 64px; margin: 0 5px; }
+.ampm { color: #9fb5d9; font-size: 22px; font-weight: bold; margin-left: 10px; width: 36px; }
+.date-display { text-align: center; font-size: 25px; font-weight: bold; color: #d8e3f7; margin-bottom: 14px; }
 .panel {
-    background: #111b2d;
-    border: 1px solid #263650;
-    border-radius: 18px;
-    padding: 22px;
-    margin-bottom: 22px;
+    background: #111b2d; border: 1px solid #263650; border-radius: 16px;
+    padding: 14px; margin-bottom: 12px; min-width: 0;
 }
-
-.panel-title {
-    color: #9fb5d9;
-    font-size: 17px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
+.panel-title { color: #9fb5d9; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.calendar-header, .weather-current {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: center; align-items: center;
 }
-
-.calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
+.calendar-header { margin-bottom: 6px; }
+.calendar-month { font-size: 21px; font-weight: bold; }
+button {
+    -webkit-appearance: none; background: #243653; color: #fff;
+    border: 1px solid #405778; border-radius: 8px;
+    min-width: 48px; height: 40px; font-size: 22px; margin-left: 6px;
+    touch-action: manipulation;
 }
-
-.calendar-month {
-    font-size: 25px;
-    font-weight: bold;
-    color: #ffffff;
-}
-
-.calendar-buttons button {
-    background: #243653;
-    color: white;
-    border: 1px solid #405778;
-    border-radius: 8px;
-    padding: 9px 16px;
-    font-size: 18px;
-    margin-left: 6px;
-    cursor: pointer;
-}
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-}
-
-.weekday {
-    color: #8298bc;
-    font-size: 15px;
-    font-weight: bold;
-    padding: 12px 0;
-}
-
-.calendar-day {
-    min-height: 58px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #d8e3f7;
-    font-size: 19px;
-    border-radius: 10px;
-    margin: 3px;
-}
-
-.calendar-day.today {
-    background: #4778d0;
-    color: white;
-    font-weight: bold;
-    box-shadow: 0 0 15px rgba(71,120,208,0.35);
-}
-
-.calendar-day.other-month {
-    color: #485773;
-}
-
-.weather-current {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-}
-
-.weather-main {
-    display: flex;
-    align-items: center;
-}
-
-.weather-icon {
-    font-size: 65px;
-    margin-right: 18px;
-}
-
-.weather-temperature {
-    font-size: 58px;
-    font-weight: bold;
-}
-
-.weather-description {
-    color: #a8bad7;
-    font-size: 17px;
-    margin-top: 5px;
-}
-
-.weather-details {
-    color: #a8bad7;
-    font-size: 16px;
-    line-height: 2;
-}
-
-.weather-location {
-    color: #8298bc;
-    font-size: 14px;
-    margin-top: 15px;
-}
-
-.forecast-title {
-    color: #9fb5d9;
-    font-size: 16px;
-    margin: 25px 0 12px;
-    letter-spacing: 1px;
-}
-
-.hourly-list, .daily-list {
-    display: flex;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 8px;
-}
-
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.weekday { color: #8298bc; font-size: 12px; font-weight: bold; padding: 8px 0; }
+.calendar-day { height: 40px; line-height: 40px; margin: 2px; font-size: 17px; color: #d8e3f7; border-radius: 9px; }
+.calendar-day.today { background: #4778d0; color: #fff; font-weight: bold; }
+.calendar-day.other-month { color: #485773; }
+.weather-main { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.weather-icon { font-size: 50px; margin-right: 12px; }
+.weather-temperature { font-size: 46px; font-weight: bold; }
+.weather-description, .weather-details { color: #a8bad7; font-size: 15px; }
+.weather-details { line-height: 1.7; }
+.forecast-title { color: #9fb5d9; font-size: 13px; margin: 12px 0 6px; letter-spacing: 1px; }
+.hourly-list, .daily-list { display: -webkit-flex; display: flex; }
+.hourly-list { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
 .forecast-item {
-    flex: 0 0 105px;
-    text-align: center;
-    background: #17243a;
-    border-radius: 12px;
-    padding: 13px 8px;
-    margin-right: 10px;
-    color: #dce6f7;
-    font-size: 14px;
-    line-height: 1.8;
+    -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; text-align: center;
+    background: #17243a; border-radius: 10px; padding: 7px 1px; margin-right: 4px;
+    color: #dce6f7; font-size: 12px; line-height: 1.55;
 }
+.hourly-list .forecast-item { -webkit-flex: 0 0 72px; flex: 0 0 72px; }
+.forecast-item:last-child { margin-right: 0; }
+.forecast-icon { font-size: 23px; }
+.forecast-temp { font-size: 17px; font-weight: bold; }
+.status { color: #8298bc; font-size: 12px; margin-top: 8px; }
 
-.forecast-icon {
-    font-size: 27px;
+/* iPad mini 2 nằm ngang (1024 x 768): lịch và thời tiết đặt cạnh nhau */
+@media screen and (orientation: landscape) and (min-width: 900px) {
+    .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-column-gap: 12px; align-items: start; }
 }
-
-.forecast-temp {
-    font-size: 19px;
-    font-weight: bold;
-}
-
-.status {
-    color: #8298bc;
-    font-size: 14px;
-    margin-top: 12px;
-}
-
-@media screen and (max-width: 800px) {
-    body {
-        padding: 12px;
-    }
-
-    .top-label {
-        font-size: 12px;
-        letter-spacing: 3px;
-    }
-
-    .clock {
-        width: 100%;
-        margin: 15px auto;
-    }
-
-    .digit {
-        width: 0;
-        height: 112px;
-        flex: 1 1 0;
-        min-width: 0;
-        margin: 0 2px;
-        border-radius: 10px;
-    }
-
-    .digit span {
-        font-size: 76px;
-        letter-spacing: -3px;
-    }
-
-    .colon {
-        font-size: 48px;
-        margin: 0 1px;
-    }
-
-    .ampm {
-        font-size: 14px;
-        margin-left: 5px;
-    }
-
-    .date-display {
-        font-size: 22px;
-        margin-bottom: 22px;
-    }
-
-    .panel {
-        padding: 15px;
-        border-radius: 14px;
-    }
-
-    .calendar-month {
-        font-size: 20px;
-    }
-
-    .calendar-day {
-        min-height: 43px;
-        font-size: 16px;
-        margin: 2px;
-    }
-
-    .weekday {
-        font-size: 12px;
-    }
-
-    .weather-temperature {
-        font-size: 45px;
-    }
-
-    .weather-icon {
-        font-size: 48px;
-        margin-right: 10px;
-    }
-}
-
-/* Portrait iPad and narrow screens */
+/* Điện thoại */
 @media screen and (max-width: 600px) {
-    .digit {
-        height: 90px;
-    }
-
-    .digit span {
-        font-size: 58px;
-    }
-
-    .colon {
-        font-size: 38px;
-    }
-
-    .ampm {
-        font-size: 12px;
-    }
-
-    .date-display {
-        font-size: 19px;
-    }
+    .digit { width: 12vw; height: 18vw; line-height: 18vw; font-size: 13vw; margin: 0 1px; }
+    .colon { font-size: 8vw; margin: 0 2px; }
+    .ampm { font-size: 13px; margin-left: 4px; width: auto; }
+    .date-display { font-size: 19px; }
+    .daily-list { overflow-x: auto; }
+    .daily-list .forecast-item { -webkit-flex: 0 0 64px; flex: 0 0 64px; }
 }
 </style>
 </head>
-
 <body>
 <div class="dashboard">
-
     <div class="top-label">Charlotte Family Dashboard</div>
-
-    <div class="clock" id="clock">
-        <div class="digit"><span id="h1">0</span></div>
-        <div class="digit"><span id="h2">0</span></div>
-
+    <div class="clock">
+        <div class="digit" id="h1">0</div><div class="digit" id="h2">0</div>
         <div class="colon">:</div>
-
-        <div class="digit"><span id="m1">0</span></div>
-        <div class="digit"><span id="m2">0</span></div>
-
+        <div class="digit" id="m1">0</div><div class="digit" id="m2">0</div>
         <div class="colon">:</div>
-
-        <div class="digit"><span id="s1">0</span></div>
-        <div class="digit"><span id="s2">0</span></div>
-
+        <div class="digit" id="s1">0</div><div class="digit" id="s2">0</div>
         <div class="ampm" id="ampm">AM</div>
     </div>
-
     <div class="date-display" id="currentDate">Loading date...</div>
 
-    <div class="panel">
-        <div class="calendar-header">
-            <div class="calendar-month" id="calendarMonth">Calendar</div>
-            <div class="calendar-buttons">
-                <button type="button" id="prevMonth">&#8249;</button>
-                <button type="button" id="nextMonth">&#8250;</button>
-            </div>
-        </div>
-
-        <div class="calendar-grid" id="calendar">
-        </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel-title">Charlotte Weather</div>
-
-        <div class="weather-current">
-            <div class="weather-main">
-                <div class="weather-icon" id="weatherIcon">--</div>
+    <div class="panels">
+        <div class="panel">
+            <div class="calendar-header">
+                <div class="calendar-month" id="calendarMonth">Calendar</div>
                 <div>
-                    <div class="weather-temperature" id="temperature">--°F</div>
-                    <div class="weather-description" id="weatherDescription">
-                        Loading weather...
-                    </div>
+                    <button type="button" id="prevMonth">&#8249;</button>
+                    <button type="button" id="nextMonth">&#8250;</button>
                 </div>
             </div>
+            <div class="calendar-grid" id="calendar"></div>
+        </div>
 
-            <div class="weather-details">
-                <div id="feelsLike">Feels like: --</div>
-                <div id="humidity">Humidity: --</div>
-                <div id="wind">Wind: --</div>
+        <div class="panel">
+            <div class="panel-title">Charlotte Weather</div>
+            <div class="weather-current">
+                <div class="weather-main">
+                    <div class="weather-icon" id="weatherIcon">--</div>
+                    <div>
+                        <div class="weather-temperature" id="temperature">--°F</div>
+                        <div class="weather-description" id="weatherDescription">Loading weather...</div>
+                    </div>
+                </div>
+                <div class="weather-details">
+                    <div id="feelsLike">Feels like: --</div>
+                    <div id="humidity">Humidity: --</div>
+                    <div id="wind">Wind: --</div>
+                </div>
             </div>
-        </div>
-
-        <div class="weather-location">
-            Charlotte, North Carolina
-        </div>
-
-        <div class="forecast-title">HOURLY FORECAST</div>
-        <div class="hourly-list" id="hourlyForecast"></div>
-
-        <div class="forecast-title">7-DAY FORECAST</div>
-        <div class="daily-list" id="dailyForecast"></div>
-
-        <div class="status" id="weatherStatus">
-            Weather data loading...
+            <div class="forecast-title">HOURLY FORECAST</div>
+            <div class="hourly-list" id="hourlyForecast"></div>
+            <div class="forecast-title">7-DAY FORECAST</div>
+            <div class="daily-list" id="dailyForecast"></div>
+            <div class="status" id="weatherStatus">Weather data loading...</div>
         </div>
     </div>
-
 </div>
 
 <script>
-(function() {
+(function () {
     "use strict";
 
     var TIME_ZONE = "America/New_York";
-    var currentYear;
-    var currentMonth;
-    var todayParts;
+    var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"];
+    var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var currentYear, currentMonth, today, todayKey;
 
-    function getTimeParts() {
-        var now = new Date();
+    /* Tạo bộ định dạng một lần để đỡ tốn CPU trên máy cũ */
+    var formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_ZONE, hour12: false,
+        year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "numeric", second: "numeric"
+    });
 
-        var formatter = new Intl.DateTimeFormat("en-US", {
-            timeZone: TIME_ZONE,
-            hour: "numeric",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: true
-        });
+    function el(id) { return document.getElementById(id); }
+    function setText(id, text) { el(id).textContent = text; }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
 
-        var parts = formatter.formatToParts(now);
-        var result = {};
-
+    function charlotteNow() {
+        var parts = formatter.formatToParts(new Date());
+        var r = {};
         for (var i = 0; i < parts.length; i++) {
-            result[parts[i].type] = parts[i].value;
+            r[parts[i].type] = parseInt(parts[i].value, 10);
         }
+        r.hour = r.hour % 24; /* Safari cũ có thể trả về 24 lúc nửa đêm */
+        return r;
+    }
 
-        var hour = parseInt(result.hour, 10);
-
-        if (hour < 10) {
-            result.hour = "0" + hour;
-        }
-
-        return result;
+    function weekdayOf(year, month, day) {
+        return new Date(Date.UTC(year, month, day)).getUTCDay();
     }
 
     function updateClock() {
-        try {
-            var t = getTimeParts();
+        var t = charlotteNow();
+        var digits = pad(t.hour % 12 || 12) + pad(t.minute) + pad(t.second);
+        var ids = ["h1", "h2", "m1", "m2", "s1", "s2"];
+        for (var i = 0; i < ids.length; i++) {
+            setText(ids[i], digits.charAt(i));
+        }
+        setText("ampm", t.hour < 12 ? "AM" : "PM");
 
-            var hour = String(t.hour);
-            var minute = String(t.minute);
-            var second = String(t.second);
-
-            document.getElementById("h1").innerHTML = hour.charAt(0);
-            document.getElementById("h2").innerHTML = hour.charAt(1);
-
-            document.getElementById("m1").innerHTML = minute.charAt(0);
-            document.getElementById("m2").innerHTML = minute.charAt(1);
-
-            document.getElementById("s1").innerHTML = second.charAt(0);
-            document.getElementById("s2").innerHTML = second.charAt(1);
-
-            document.getElementById("ampm").innerHTML = t.dayPeriod;
-
-            var dateFormatter = new Intl.DateTimeFormat("en-US", {
-                timeZone: TIME_ZONE,
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric"
-            });
-
-            document.getElementById("currentDate").innerHTML =
-                dateFormatter.format(new Date());
-
-            var dateParts = new Intl.DateTimeFormat("en-US", {
-                timeZone: TIME_ZONE,
-                year: "numeric",
-                month: "numeric",
-                day: "numeric"
-            }).formatToParts(new Date());
-
-            var d = {};
-
-            for (var j = 0; j < dateParts.length; j++) {
-                d[dateParts[j].type] = dateParts[j].value;
-            }
-
-            todayParts = {
-                year: parseInt(d.year, 10),
-                month: parseInt(d.month, 10) - 1,
-                day: parseInt(d.day, 10)
-            };
-
-            if (currentYear === undefined) {
-                currentYear = todayParts.year;
-                currentMonth = todayParts.month;
-                renderCalendar();
-            }
-        } catch (error) {
-            document.getElementById("currentDate").innerHTML =
-                "Charlotte, North Carolina";
+        var key = t.year + "-" + t.month + "-" + t.day;
+        if (key !== todayKey) { /* lần đầu hoặc vừa qua ngày mới */
+            todayKey = key;
+            today = { year: t.year, month: t.month - 1, day: t.day };
+            currentYear = today.year;
+            currentMonth = today.month;
+            setText("currentDate", WEEKDAYS[weekdayOf(today.year, today.month, today.day)] +
+                ", " + MONTHS[today.month] + " " + today.day + ", " + today.year);
+            renderCalendar();
         }
     }
 
     function renderCalendar() {
-        var container = document.getElementById("calendar");
-        var monthTitle = document.getElementById("calendarMonth");
+        var firstDay = weekdayOf(currentYear, currentMonth, 1);
+        var days = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+        var prevDays = new Date(Date.UTC(currentYear, currentMonth, 0)).getUTCDate();
+        var names = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        var html = "", i, n, cls;
 
-        var firstDay = new Date(Date.UTC(
-            currentYear, currentMonth, 1
-        )).getUTCDay();
-
-        var daysInMonth = new Date(Date.UTC(
-            currentYear, currentMonth + 1, 0
-        )).getUTCDate();
-
-        var previousMonthDays = new Date(Date.UTC(
-            currentYear, currentMonth, 0
-        )).getUTCDate();
-
-        var monthName = new Date(Date.UTC(
-            currentYear, currentMonth, 1
-        )).toLocaleString("en-US", {
-            month: "long",
-            timeZone: "UTC"
-        });
-
-        monthTitle.innerHTML = monthName + " " + currentYear;
-
-        var html = "";
-        var weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-
-        for (var w = 0; w < weekdays.length; w++) {
-            html += '<div class="weekday">' + weekdays[w] + '</div>';
+        setText("calendarMonth", MONTHS[currentMonth] + " " + currentYear);
+        for (i = 0; i < 7; i++) {
+            html += '<div class="weekday">' + names[i] + '</div>';
         }
-
-        var totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
-
-        for (var i = 0; i < totalCells; i++) {
-            var dayNumber;
-            var className = "calendar-day";
-
+        var total = Math.ceil((firstDay + days) / 7) * 7;
+        for (i = 0; i < total; i++) {
+            cls = "calendar-day";
             if (i < firstDay) {
-                dayNumber = previousMonthDays - firstDay + i + 1;
-                className += " other-month";
-            } else if (i >= firstDay + daysInMonth) {
-                dayNumber = i - firstDay - daysInMonth + 1;
-                className += " other-month";
+                n = prevDays - firstDay + i + 1;
+                cls += " other-month";
+            } else if (i >= firstDay + days) {
+                n = i - firstDay - days + 1;
+                cls += " other-month";
             } else {
-                dayNumber = i - firstDay + 1;
-
-                if (
-                    todayParts &&
-                    currentYear === todayParts.year &&
-                    currentMonth === todayParts.month &&
-                    dayNumber === todayParts.day
-                ) {
-                    className += " today";
+                n = i - firstDay + 1;
+                if (currentYear === today.year && currentMonth === today.month && n === today.day) {
+                    cls += " today";
                 }
             }
-
-            html += '<div class="' + className + '">' +
-                dayNumber + '</div>';
+            html += '<div class="' + cls + '">' + n + '</div>';
         }
-
-        container.innerHTML = html;
+        el("calendar").innerHTML = html;
     }
 
-    document.getElementById("prevMonth").onclick = function() {
-        currentMonth--;
-
-        if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-        }
-
+    function moveMonth(step) {
+        var d = new Date(Date.UTC(currentYear, currentMonth + step, 1));
+        currentYear = d.getUTCFullYear();
+        currentMonth = d.getUTCMonth();
         renderCalendar();
-    };
-
-    document.getElementById("nextMonth").onclick = function() {
-        currentMonth++;
-
-        if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
-        }
-
-        renderCalendar();
-    };
+    }
+    el("prevMonth").onclick = function () { moveMonth(-1); };
+    el("nextMonth").onclick = function () { moveMonth(1); };
 
     function weatherInfo(code) {
         if (code === 0) return ["☀️", "Clear sky"];
@@ -634,153 +253,102 @@ body {
         if (code >= 80 && code <= 82) return ["🌧️", "Rain showers"];
         if (code >= 85 && code <= 86) return ["🌨️", "Snow showers"];
         if (code >= 95) return ["⛈️", "Thunderstorm"];
-
         return ["🌡️", "Weather"];
     }
 
-    function getHourLabel(dateString) {
-        var date = new Date(dateString);
-
-        return date.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            timeZone: TIME_ZONE
-        });
+    /* Đọc giờ/ngày thẳng từ chuỗi "2026-12-29T14:00" (đã theo giờ Charlotte) */
+    function hourLabel(s) {
+        var h = parseInt(s.substr(11, 2), 10);
+        return (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+    }
+    function dayLabel(s) {
+        var p = s.split("-");
+        return WEEKDAYS[weekdayOf(+p[0], p[1] - 1, +p[2])].substr(0, 3);
     }
 
-    function getDayLabel(dateString) {
-        var date = new Date(dateString + "T12:00:00");
+    function item(label, code, temp, extra, rain) {
+        return '<div class="forecast-item"><div>' + label + '</div>' +
+            '<div class="forecast-icon">' + weatherInfo(code)[0] + '</div>' +
+            '<div class="forecast-temp">' + Math.round(temp) + '°</div>' +
+            extra + '<div>💧' + (rain || 0) + '%</div></div>';
+    }
 
-        return date.toLocaleDateString("en-US", {
-            weekday: "short",
-            timeZone: "UTC"
-        });
+    function showWeather(data) {
+        var c = data.current, h = data.hourly, d = data.daily;
+        var info = weatherInfo(c.weather_code);
+        var html = "", start = 0, i;
+
+        setText("weatherIcon", info[0]);
+        setText("temperature", Math.round(c.temperature_2m) + "°F");
+        setText("weatherDescription", info[1]);
+        setText("feelsLike", "Feels like: " + Math.round(c.apparent_temperature) + "°F");
+        setText("humidity", "Humidity: " + c.relative_humidity_2m + "%");
+        setText("wind", "Wind: " + Math.round(c.wind_speed_10m) + " mph");
+
+        for (i = 0; i < h.time.length; i++) {
+            if (h.time[i].substr(0, 13) >= c.time.substr(0, 13)) { start = i; break; }
+        }
+        for (i = start; i < Math.min(start + 12, h.time.length); i++) {
+            html += item(hourLabel(h.time[i]), h.weather_code[i], h.temperature_2m[i],
+                "", h.precipitation_probability[i]);
+        }
+        el("hourlyForecast").innerHTML = html;
+
+        html = "";
+        for (i = 0; i < d.time.length; i++) {
+            html += item(i === 0 ? "Today" : dayLabel(d.time[i]), d.weather_code[i],
+                d.temperature_2m_max[i],
+                "<div>L " + Math.round(d.temperature_2m_min[i]) + "°</div>",
+                d.precipitation_probability_max[i]);
+        }
+        el("dailyForecast").innerHTML = html;
+
+        var t = charlotteNow();
+        setText("weatherStatus", "Updated: " + (t.hour % 12 || 12) + ":" + pad(t.minute) +
+            (t.hour < 12 ? " AM" : " PM"));
+    }
+
+    function weatherFailed() {
+        setText("weatherStatus", "Could not update weather. Will try again.");
+        if (el("temperature").textContent.indexOf("--") === 0) {
+            setText("weatherDescription", "Unable to load weather");
+        }
     }
 
     function loadWeather() {
-        var url =
-            "https://api.open-meteo.com/v1/forecast" +
-            "?latitude=35.2271" +
-            "&longitude=-80.8431" +
+        var url = "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=35.2271&longitude=-80.8431" +
             "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
             "&hourly=temperature_2m,precipitation_probability,weather_code" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-            "&temperature_unit=fahrenheit" +
-            "&wind_speed_unit=mph" +
-            "&timezone=America%2FNew_York" +
-            "&forecast_days=7";
-
-        fetch(url)
-        .then(function(response) {
-            if (!response.ok) {
-                throw new Error("Weather service unavailable");
-            }
-
-            return response.json();
-        })
-        .then(function(data) {
-            var current = data.current;
-            var info = weatherInfo(current.weather_code);
-
-            document.getElementById("weatherIcon").innerHTML = info[0];
-            document.getElementById("temperature").innerHTML =
-                Math.round(current.temperature_2m) + "°F";
-
-            document.getElementById("weatherDescription").innerHTML =
-                info[1];
-
-            document.getElementById("feelsLike").innerHTML =
-                "Feels like: " +
-                Math.round(current.apparent_temperature) + "°F";
-
-            document.getElementById("humidity").innerHTML =
-                "Humidity: " + current.relative_humidity_2m + "%";
-
-            document.getElementById("wind").innerHTML =
-                "Wind: " + Math.round(current.wind_speed_10m) + " mph";
-
-            renderHourly(data);
-            renderDaily(data);
-
-            document.getElementById("weatherStatus").innerHTML =
-                "Updated: " + new Date().toLocaleTimeString("en-US");
-        })
-        .catch(function(error) {
-            document.getElementById("weatherDescription").innerHTML =
-                "Unable to load weather";
-
-            document.getElementById("weatherStatus").innerHTML =
-                "Please check your internet connection.";
-        });
-    }
-
-    function renderHourly(data) {
-        var html = "";
-        var hourly = data.hourly;
-        var now = data.current.time;
-        var startIndex = 0;
-
-        for (var i = 0; i < hourly.time.length; i++) {
-            if (hourly.time[i] >= now) {
-                startIndex = i;
-                break;
-            }
-        }
-
-        var endIndex = Math.min(startIndex + 12, hourly.time.length);
-
-        for (var j = startIndex; j < endIndex; j++) {
-            var info = weatherInfo(hourly.weather_code[j]);
-
-            html += '<div class="forecast-item">' +
-                '<div>' + getHourLabel(hourly.time[j]) + '</div>' +
-                '<div class="forecast-icon">' + info[0] + '</div>' +
-                '<div class="forecast-temp">' +
-                Math.round(hourly.temperature_2m[j]) + '°</div>' +
-                '<div>' +
-                (hourly.precipitation_probability[j] || 0) + '% rain' +
-                '</div></div>';
-        }
-
-        document.getElementById("hourlyForecast").innerHTML = html;
-    }
-
-    function renderDaily(data) {
-        var html = "";
-        var daily = data.daily;
-
-        for (var i = 0; i < daily.time.length; i++) {
-            var info = weatherInfo(daily.weather_code[i]);
-
-            html += '<div class="forecast-item">' +
-                '<div>' + (i === 0 ? "Today" : getDayLabel(daily.time[i])) + '</div>' +
-                '<div class="forecast-icon">' + info[0] + '</div>' +
-                '<div class="forecast-temp">' +
-                Math.round(daily.temperature_2m_max[i]) + '°</div>' +
-                '<div>Low ' +
-                Math.round(daily.temperature_2m_min[i]) + '°</div>' +
-                '<div>' +
-                (daily.precipitation_probability_max[i] || 0) +
-                '% rain</div></div>';
-        }
-
-        document.getElementById("dailyForecast").innerHTML = html;
+            "&temperature_unit=fahrenheit&wind_speed_unit=mph" +
+            "&timezone=America%2FNew_York&forecast_days=7";
+        var x = new XMLHttpRequest();
+        x.open("GET", url);
+        x.timeout = 20000;
+        x.onload = function () {
+            if (x.status !== 200) { weatherFailed(); return; }
+            try { showWeather(JSON.parse(x.responseText)); } catch (e) { weatherFailed(); }
+        };
+        x.onerror = x.ontimeout = weatherFailed;
+        x.send();
     }
 
     updateClock();
     setInterval(updateClock, 1000);
-
     loadWeather();
     setInterval(loadWeather, 15 * 60 * 1000);
 
+    /* iOS tạm dừng trang khi tắt màn hình: cập nhật ngay khi mở lại */
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) { updateClock(); loadWeather(); }
+    });
+
     if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function() {
-            navigator.serviceWorker.register("/sw.js")
-            .catch(function(error) {
-                // Dashboard still works without service worker.
-            });
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js")["catch"](function () {});
         });
     }
-
 })();
 </script>
 </body>
