@@ -411,72 +411,87 @@ var lastDigits = [];
 var viewMonth = null;
 var viewYear = null;
 
+
 function getParts() {
-  var parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TZ,
+  var formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
     year: "numeric",
-    month: "numeric",
-    day: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hourCycle: "h23"
-  }).formatToParts(new Date());
-
-  var result = {};
-  parts.forEach(function(p) {
-    result[p.type] = p.value;
+    hour12: false
   });
+
+  var parts = formatter.formatToParts(new Date());
+  var result = {};
+
+  for (var i = 0; i < parts.length; i++) {
+    result[parts[i].type] = parts[i].value;
+  }
+
+  if (result.hour === "24") result.hour = "00";
   return result;
 }
 
 function updateClock() {
-  var p = getParts();
-  var h = Number(p.hour);
-  var hour12 = h % 12 || 12;
-  var values = [
-    String(hour12).padStart(2,"0").charAt(0),
-    String(hour12).padStart(2,"0").charAt(1),
-    p.minute.charAt(0),
-    p.minute.charAt(1),
-    p.second.charAt(0),
-    p.second.charAt(1)
-  ];
+  try {
+    var p = getParts();
+    var h = Number(p.hour);
+    var hour12 = h % 12 || 12;
+    var hh = ("0" + hour12).slice(-2);
 
-  var digits = document.querySelectorAll(".digit");
+    var values = [
+      hh.charAt(0),
+      hh.charAt(1),
+      p.minute.charAt(0),
+      p.minute.charAt(1),
+      p.second.charAt(0),
+      p.second.charAt(1)
+    ];
 
-  values.forEach(function(v,i) {
-    var span = digits[i].querySelector("span");
-    if (lastDigits[i] !== v) {
-      span.textContent = v;
-      digits[i].classList.remove("flip");
-      void digits[i].offsetWidth;
-      digits[i].classList.add("flip");
-      lastDigits[i] = v;
+    var digits = document.querySelectorAll(".digit");
+
+    for (var i = 0; i < values.length; i++) {
+      var span = digits[i].querySelector("span");
+
+      if (lastDigits[i] !== values[i]) {
+        span.textContent = values[i];
+        digits[i].classList.remove("flip");
+        void digits[i].offsetWidth;
+        digits[i].classList.add("flip");
+        lastDigits[i] = values[i];
+      }
     }
-  });
 
-  document.getElementById("ampm").textContent =
-    h >= 12 ? "PM" : "AM";
+    document.getElementById("ampm").textContent =
+      h >= 12 ? "PM" : "AM";
 
-  document.getElementById("dateLine").textContent =
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: TZ,
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    }).format(new Date());
+    document.getElementById("dateLine").textContent =
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      }).format(new Date());
 
-  var y = Number(p.year);
-  var m = Number(p.month)-1;
+    var y = Number(p.year);
+    var m = Number(p.month) - 1;
 
-  if (viewMonth === null) {
-    viewMonth = m;
-    viewYear = y;
-    renderCalendar();
+    if (viewMonth === null) {
+      viewMonth = m;
+      viewYear = y;
+      renderCalendar();
+    }
+
+  } catch (error) {
+    document.getElementById("dateLine").textContent =
+      "Clock error: " + error.message;
   }
 }
+
 
 function renderCalendar() {
   var name = new Date(Date.UTC(viewYear,viewMonth,1,12));
