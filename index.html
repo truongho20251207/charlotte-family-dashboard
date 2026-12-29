@@ -3,41 +3,39 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#080d19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Family Clock">
-<meta name="apple-touch-fullscreen" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
-
 <title>Charlotte Family Dashboard</title>
 
-
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
+  padding: 14px;
   background: #080d19;
   color: #f4f7ff;
   font-family: Arial, Helvetica, sans-serif;
-  padding: 18px;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
 
 .brand {
-  font-size: 15px;
   color: #8ea4c9;
+  font-size: 14px;
   letter-spacing: 3px;
   font-weight: bold;
 }
@@ -48,77 +46,65 @@ body {
 }
 
 .clock-panel {
+  width: 100%;
   background: linear-gradient(145deg,#111d33,#0d1424);
   border: 1px solid #223452;
   border-radius: 20px;
-  padding: 24px 12px;
-  text-align: center;
+  padding: 25px 8px;
   margin-bottom: 18px;
+  text-align: center;
 }
 
 .clock-label {
   color: #8299bc;
-  font-size: 12px;
-  letter-spacing: 5px;
-  margin-bottom: 14px;
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
 }
-
 
 .clock {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  gap: 7px;
+  gap: clamp(3px,1vw,9px);
   margin: 0 auto;
   padding: 0;
 }
 
-.colon {
-  flex: 0 0 auto;
-  font-size: clamp(35px, 7vw, 65px);
-  color: #4ab8ff;
-  font-weight: bold;
-  text-align: center;
-}
-
-
-
 .digit {
   position: relative;
-  width: clamp(55px, 12vw, 110px);
-  height: clamp(82px, 17vw, 145px);
-  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 1 105px;
+  width: 105px;
+  height: 135px;
+  min-width: 0;
   background: #080b13;
   border: 1px solid #273650;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 7px 18px #0008;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
-
-
 
 .digit span {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  text-align: center;
-
+  padding: 0;
+  margin: 0;
   color: #4ab8ff;
   font-family: "Courier New", monospace;
   font-weight: bold;
-  font-size: clamp(58px, 11vw, 105px);
+  font-size: clamp(48px,10vw,100px);
   line-height: 1;
-  padding: 0;
-  margin: 0;
-
+  text-align: center;
   text-shadow: 0 0 16px #168bff99;
 }
 
@@ -143,20 +129,23 @@ body {
 }
 
 .colon {
-  font-size: clamp(28px, 6vw, 60px);
+  flex: 0 0 auto;
   color: #4ab8ff;
+  font-size: clamp(25px,5vw,55px);
   font-weight: bold;
+  text-align: center;
 }
 
 .ampm {
-  font-size: 14px;
   color: #8ea8ca;
-  margin-left: 8px;
+  font-size: clamp(10px,1.5vw,15px);
+  margin-left: 2px;
+  flex: 0 0 auto;
 }
 
 .date-line {
   margin-top: 20px;
-  font-size: clamp(14px, 2.5vw, 21px);
+  font-size: clamp(14px,2.5vw,22px);
   color: #d1dcef;
   letter-spacing: 1px;
 }
@@ -208,11 +197,11 @@ body {
 
 .calendar {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7,1fr);
   gap: 5px;
 }
 
-.weekday, .day {
+.weekday,.day {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -230,7 +219,7 @@ body {
   background: #19263a;
   border-radius: 8px;
   color: #d8e5f9;
-  font-size: clamp(12px, 2vw, 17px);
+  font-size: clamp(12px,2vw,17px);
 }
 
 .day.today {
@@ -334,9 +323,18 @@ body {
   font-size: 13px;
 }
 
-.forecast-day { color: #dce8fa; }
-.forecast-icon { font-size: 19px; }
-.forecast-temp { color: #9ecbff; white-space: nowrap; }
+.forecast-day {
+  color: #dce8fa;
+}
+
+.forecast-icon {
+  font-size: 19px;
+}
+
+.forecast-temp {
+  color: #9ecbff;
+  white-space: nowrap;
+}
 
 .updated {
   margin-top: 15px;
@@ -346,16 +344,48 @@ body {
 }
 
 @media(max-width:700px) {
-  body { padding: 10px; }
-  .dashboard { grid-template-columns: 1fr; }
-  .clock-panel { padding: 20px 5px; }
-  .brand { font-size: 12px; }
-  .location { font-size: 11px; }
+  body {
+    padding: 8px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .clock-panel {
+    padding: 20px 3px;
+  }
+
+  .digit {
+    height: clamp(65px,17vw,105px);
+    flex: 1 1 0;
+  }
+
+  .digit span {
+    font-size: clamp(38px,11vw,70px);
+  }
+
+  .clock-label {
+    margin-bottom: 15px;
+  }
+
+  .brand {
+    font-size: 11px;
+  }
+
+  .location {
+    font-size: 11px;
+  }
 }
 
 @media(min-width:701px) and (max-width:1100px) {
-  .dashboard { grid-template-columns: 1fr 1fr; }
-  .panel { padding: 12px; }
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel {
+    padding: 12px;
+  }
 }
 </style>
 </head>
@@ -370,21 +400,20 @@ body {
 <section class="clock-panel">
   <div class="clock-label">CHARLOTTE LOCAL TIME</div>
 
+  <div class="clock" id="clock">
+    <div class="digit"><span>0</span></div>
+    <div class="digit"><span>0</span></div>
+    <div class="colon">:</div>
+    <div class="digit"><span>0</span></div>
+    <div class="digit"><span>0</span></div>
+    <div class="colon">:</div>
+    <div class="digit"><span>0</span></div>
+    <div class="digit"><span>0</span></div>
+    <div class="ampm" id="ampm">AM</div>
+  </div>
 
-<div class="clock" id="clock">
-  <div class="digit"><span>0</span></div>
-  <div class="digit"><span>0</span></div>
-  <div class="colon">:</div>
-  <div class="digit"><span>0</span></div>
-  <div class="digit"><span>0</span></div>
-  <div class="colon">:</div>
-  <div class="digit"><span>0</span></div>
-  <div class="digit"><span>0</span></div>
-  <div class="ampm" id="ampm">AM</div>
-</div>
-<div class="date-line" id="dateLine">Loading...</div>
+  <div class="date-line" id="dateLine">Loading...</div>
 </section>
-
 
 <div class="dashboard">
 
@@ -445,15 +474,13 @@ body {
 var TZ = "America/New_York";
 var lat = 35.2271;
 var lon = -80.8431;
-
 var lastDigits = [];
 var viewMonth = null;
 var viewYear = null;
 
-
 function getParts() {
-  var formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
+  var parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -461,11 +488,9 @@ function getParts() {
     minute: "2-digit",
     second: "2-digit",
     hour12: false
-  });
+  }).formatToParts(new Date());
 
-  var parts = formatter.formatToParts(new Date());
   var result = {};
-
   for (var i = 0; i < parts.length; i++) {
     result[parts[i].type] = parts[i].value;
   }
@@ -509,37 +534,33 @@ function updateClock() {
 
     document.getElementById("dateLine").textContent =
       new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
+        timeZone: TZ,
         weekday: "long",
         month: "long",
         day: "numeric",
         year: "numeric"
       }).format(new Date());
 
-    var y = Number(p.year);
-    var m = Number(p.month) - 1;
-
     if (viewMonth === null) {
-      viewMonth = m;
-      viewYear = y;
+      viewMonth = Number(p.month) - 1;
+      viewYear = Number(p.year);
       renderCalendar();
     }
-
-  } catch (error) {
+  } catch (e) {
     document.getElementById("dateLine").textContent =
-      "Clock error: " + error.message;
+      "Clock error: " + e.message;
   }
 }
 
-
 function renderCalendar() {
-  var name = new Date(Date.UTC(viewYear,viewMonth,1,12));
+  var date = new Date(Date.UTC(viewYear,viewMonth,1,12));
+
   document.getElementById("monthName").textContent =
     new Intl.DateTimeFormat("en-US", {
       month: "long",
       year: "numeric",
       timeZone: "UTC"
-    }).format(name);
+    }).format(date);
 
   var root = document.getElementById("calendar");
   root.innerHTML = "";
@@ -559,14 +580,13 @@ function renderCalendar() {
   var today = Number(now.day);
   var currentMonth = Number(now.month)-1;
   var currentYear = Number(now.year);
-
   var total = Math.ceil((first+count)/7)*7;
 
-  for (var i=0;i<total;i++) {
+  for (var i=0; i<total; i++) {
     var el = document.createElement("div");
     el.className = "day";
-
     var number;
+
     if (i < first) {
       number = previousCount-first+i+1;
       el.classList.add("other");
@@ -575,6 +595,7 @@ function renderCalendar() {
       el.classList.add("other");
     } else {
       number = i-first+1;
+
       if (number === today &&
           viewMonth === currentMonth &&
           viewYear === currentYear) {
@@ -644,7 +665,6 @@ function loadWeather() {
     document.getElementById("temperature").textContent =
       Math.round(c.temperature_2m)+"°F";
     document.getElementById("condition").textContent = info[1];
-
     document.getElementById("feels").textContent =
       Math.round(c.apparent_temperature)+"°F";
     document.getElementById("humidity").textContent =
@@ -657,53 +677,45 @@ function loadWeather() {
     var hourly = document.getElementById("hourly");
     hourly.innerHTML = "";
 
-    var now = new Date();
-    var hourNow = Number(new Intl.DateTimeFormat("en-US", {
+    var nowHour = Number(new Intl.DateTimeFormat("en-US", {
       timeZone: TZ,
       hour: "2-digit",
       hourCycle: "h23"
-    }).format(now));
+    }).format(new Date()));
 
     var start = data.hourly.time.findIndex(function(t) {
-      return Number(t.slice(11,13)) >= hourNow;
+      return Number(t.slice(11,13)) >= nowHour;
     });
 
     if (start < 0) start = 0;
 
-    for (var i=0;i<6;i++) {
+    for (var i=0; i<6; i++) {
       var index = start+i;
       if (index >= data.hourly.time.length) break;
 
-      var time = data.hourly.time[index].slice(11,16);
-      var hour = Number(time.slice(0,2));
+      var hour = Number(data.hourly.time[index].slice(11,13));
       var label = hour === 0 ? "12 AM" :
         hour < 12 ? hour+" AM" :
         hour === 12 ? "12 PM" : (hour-12)+" PM";
 
       var weather = weatherInfo(data.hourly.weather_code[index]);
-
       var el = document.createElement("div");
       el.className = "hour";
-      el.innerHTML =
-        "<small>"+label+"</small>"+
-        "<div>"+weather[0]+"</div>"+
-        "<b>"+Math.round(data.hourly.temperature_2m[index])+"°</b>";
-
+      el.innerHTML = "<small>"+label+"</small><div>"+
+        weather[0]+"</div><b>"+
+        Math.round(data.hourly.temperature_2m[index])+"°</b>";
       hourly.appendChild(el);
     }
 
     var forecast = document.getElementById("forecast");
     forecast.innerHTML = "";
 
-    for (var j=0;j<data.daily.time.length;j++) {
+    for (var j=0; j<data.daily.time.length; j++) {
       var d = new Date(data.daily.time[j]+"T12:00:00");
       var day = j === 0 ? "Today" :
-        new Intl.DateTimeFormat("en-US",{
-          weekday:"short"
-        }).format(d);
+        new Intl.DateTimeFormat("en-US",{weekday:"short"}).format(d);
 
       var wi = weatherInfo(data.daily.weather_code[j]);
-
       var row = document.createElement("div");
       row.className = "forecast-row";
 
@@ -733,30 +745,26 @@ function loadWeather() {
         hour:"numeric",
         minute:"2-digit"
       }).format(new Date())+" · Open-Meteo";
-
   })
-  .catch(function(error) {
+  .catch(function() {
     document.getElementById("condition").textContent =
-      "Weather unavailable. Please check internet.";
+      "Weather unavailable. Check internet.";
     document.getElementById("updated").textContent =
       "Weather data could not be loaded.";
   });
 }
 
-
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {
     navigator.serviceWorker.register("/sw.js")
       .catch(function(error) {
-        console.log("Service Worker:", error);
+        console.log("Service Worker:",error);
       });
   });
 }
 
 updateClock();
-setInterval(updateClock, 1000);
-
-
+setInterval(updateClock,1000);
 loadWeather();
 setInterval(loadWeather,15*60*1000);
 </script>
