@@ -1,57 +1,59 @@
+/* Service worker cho Family Dashboard (chạy được trên Safari iOS 12)
+   Luôn lấy bản mới từ mạng trước, chỉ dùng bản lưu khi mất mạng. */
+var CACHE_NAME = "family-dashboard-v2"; /* đổi số này khi muốn xóa cache cũ */
+var FILES = ["/", "/index.html", "/manifest.json"];
 
-var CACHE_NAME = "charlotte-dashboard-v1";
-
-var FILES = [
-  "/",
-  "/index.html",
-  "/manifest.json"
-];
-
-self.addEventListener("install", function(event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(FILES);
-    })
-  );
-
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", function(event) {
-  event.waitUntil(
-    caches.keys().then(function(names) {
-      return Promise.all(
-        names.map(function(name) {
-          if (name !== CACHE_NAME) {
-            return caches.delete(name);
-          }
+self.addEventListener("install", function (event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(function (cache) {
+            /* lưu từng file, thiếu một file cũng không làm hỏng cài đặt */
+            return Promise.all(FILES.map(function (url) {
+                return cache.add(url).catch(function () {});
+            }));
+        }).then(function () {
+            return self.skipWaiting();
         })
-      );
-    })
-  );
-
-  self.clients.claim();
+    );
 });
 
-self.addEventListener("fetch", function(event) {
-  var request = event.request;
-  var url = new URL(request.url);
+self.addEventListener("activate", function (event) {
+    event.waitUntil(
+        caches.keys().then(function (names) {
+            return Promise.all(names.map(function (name) {
+                if (name !== CACHE_NAME) {
+                    return caches.delete(name);
+                }
+            }));
+        }).then(function () {
+            return self.clients.claim();
+        })
+    );
+});
 
-  if (url.origin !== self.location.origin) return;
+self.addEventListener("fetch", function (event) {
+    var request = event.request;
 
-  event.respondWith(
-    fetch(request).then(function(response) {
-      if (response && response.ok) {
-        var copy = response.clone();
-        caches.open(CACHE_NAME).then(function(cache) {
-          cache.put(request, copy);
-        });
-      }
-      return response;
-    }).catch(function() {
-      return caches.match(request).then(function(cached) {
-        return cached || caches.match("/index.html");
-      });
-    })
-  );
+    /* Bỏ qua dữ liệu thời tiết và mọi địa chỉ bên ngoài */
+    if (request.method !== "GET" ||
+        request.url.indexOf(self.location.origin + "/") !== 0) {
+        return;
+    }
+
+    event.respondWith(
+        fetch(request).then(function (response) {
+            if (response.ok) {
+                var copy = response.clone();
+                event.waitUntil(
+                    caches.open(CACHE_NAME).then(function (cache) {
+                        return cache.put(request, copy);
+                    }).catch(function () {})
+                );
+            }
+            return response;
+        }).catch(function () {
+            return caches.match(request).then(function (cached) {
+                return cached || Response.error();
+            });
+        })
+    );
 });
